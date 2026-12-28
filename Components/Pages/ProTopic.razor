@@ -1,0 +1,88 @@
+@page "/profissional/educacao/{Slug}"
+@inherits CmsPage
+
+@if (course is not null)
+{
+    var p = Root[course.Key];
+    <Hero Title="@course.Title" Eyebrow="Curso profissional" Image="@p["header.image.content_pt"].Value" />
+
+    <Section Title="Perfil profissional" Narrow="true"><div class="prose big">@Html.Clean(p["pro_profile.body"].Content)</div></Section>
+
+    <Section Title="Componentes do curso" Alt="true">
+        <div class="columns">
+            @foreach (var (key, title) in Components_)
+            {
+                <div class="box">
+                    <h3>@title</h3>
+                    @if (p[key + ".body"].Content.Length > 0) { <p class="hours">@Html.Text(p[key + ".body"].Content) horas</p> }
+                    <ul>
+                        @foreach (var c in p[key].Cards())
+                        {
+                            <li>@Html.Text(c.Title)</li>
+                        }
+                    </ul>
+                </div>
+            }
+        </div>
+    </Section>
+
+    <Section Title="Atividades principais">
+        <div class="columns two">
+            <div class="prose">@Html.Clean(p["main_activities.body"].Content)</div>
+            <div>
+                <h3>Saídas profissionais</h3>
+                <Chips Items="@(p["professional_opportunities"].Cards().Select(c => Html.Text(c.Title)))" />
+                <h3>Parcerias e protocolos</h3>
+                <div class="prose">@Html.Clean(p["partnerships_protocols.body"].Content)</div>
+            </div>
+        </div>
+    </Section>
+
+    <Section Title="Em imagens" Alt="true"><Gallery Items="@(p["gallery"].Cards("images"))" /></Section>
+
+    var testimonials = p["testimonials"].Cards().Where(c => Media.YouTubeId(c.Video).Length > 0).ToList();
+    if (testimonials.Count > 0)
+    {
+        <Section Title="Testemunhos" Narrow="true">
+            @foreach (var t in testimonials)
+            {
+                <Video Url="@t.Video" Title="@($"Testemunho — {course.Title}")" />
+            }
+        </Section>
+    }
+}
+else if (Slug == "erasmus")
+{
+    var p = Root["erasmus_pro"];
+    <Hero Title="Erasmus+" Eyebrow="Projetos internacionais" Image="@p["header.image.content_pt"].Value" />
+    <Section>
+        <Split Image="@p["erasmus.image"].Content" Contain="true" Alt="Erasmus+">
+            @Html.Clean(p["erasmus.body"].Content)
+            <p><ExtLink Href="@p["erasmus.link"].Content">Site oficial</ExtLink></p>
+        </Split>
+    </Section>
+    <Section Title="Projetos" Alt="true"><Gallery Items="@(p["projects"].Cards("images"))" /></Section>
+}
+else if (Slug == "cidadania-desenvolvimento")
+{
+    var p = Root["citizenship_development_pro"];
+    <Hero Title="Cidadania e Desenvolvimento" Eyebrow="Educação" Image="@p["header.image.content_pt"].Value" />
+    <Section><Split Image="@p["psychology_service.image"].Content" Alt="Cidadania">@Html.Clean(p["psychology_service.body"].Content)</Split></Section>
+}
+
+<p class="wrap more"><a href="/profissional/educacao">← Todos os cursos</a></p>
+
+@code {
+    [Parameter] public string Slug { get; set; } = "";
+    private Topic? course;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await base.OnParametersSetAsync();
+        course = Site.Courses.FirstOrDefault(t => t.Slug == Slug);
+        if (course is null && Slug is not ("erasmus" or "cidadania-desenvolvimento")) Nav.NotFound();
+    }
+
+    private static readonly (string, string)[] Components_ =
+        [("sociocultural_comp", "Sociocultural"), ("scientific_comp", "Científica"), ("technique_comp", "Técnica")];
+}

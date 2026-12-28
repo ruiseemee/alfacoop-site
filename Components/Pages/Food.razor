@@ -1,0 +1,20 @@
+@page "/colegio/vida-escolar/alimentacao"
+@page "/profissional/vida-escolar/alimentacao"
+@inherits CmsPage
+@{ var p = Page("food"); var file = p["food.file"].Content; }
+
+<Hero Title="Alimentação" Eyebrow="Vida escolar" Image="@p["header.image.content_pt"].Value" />
+<Section Narrow="true">
+    <div class="prose">@Html.Clean(p["food.body"].Content)</div>
+    @if (file.Length > 0)
+    {
+        <p><a class="btn" href="@Media.File(file)" target="_blank" rel="noopener">Ver ementa</a></p>
+    }
+</Section>
+@if (p["food.body_info"].Content.Length > 0)
+{
+    <Section Title="Informações importantes" Alt="true" Narrow="true">
+        <div class="prose">@Html.Clean(p["food.body_info"].Content)</div>
+        <div class="notice prose">@Html.Clean(p["food.cake"].Content)</div>
+    </Section>
+}

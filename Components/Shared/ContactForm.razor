@@ -1,0 +1,67 @@
+@using System.ComponentModel.DataAnnotations
+@inject FormsService Forms
+
+@if (result == true)
+{
+    <p class="notice ok" role="status">Obrigado. A sua mensagem foi enviada.</p>
+}
+else
+{
+    @if (!Forms.Enabled)
+    {
+        <p class="notice">O envio pelo site está desativado neste ambiente. Escreva para <a href="mailto:@Site.Email">@Site.Email</a>.</p>
+    }
+    else if (result == false)
+    {
+        <p class="notice error" role="alert">Não foi possível enviar. Tente novamente ou escreva para <a href="mailto:@Site.Email">@Site.Email</a>.</p>
+    }
+    <EditForm Model="Input" method="post" OnValidSubmit="Submit" FormName="contacto" class="form" Enhance="false">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+        <label>Nome <InputText @bind-Value="Input!.Name" autocomplete="name" required maxlength="120" /></label>
+        <label>Email <InputText @bind-Value="Input.Email" type="email" autocomplete="email" required maxlength="160" /></label>
+        <label>Telefone / Telemóvel <InputText @bind-Value="Input.Phone" type="tel" autocomplete="tel" required maxlength="30" /></label>
+        @if (Options.Count > 0)
+        {
+            <label>@OptionsLabel
+                <InputSelect @bind-Value="Input.Type">
+                    @for (var i = 0; i < Options.Count; i++)
+                    {
+                        <option value="@i.ToString()">@Options[i]</option>
+                    }
+                </InputSelect>
+            </label>
+        }
+        <label class="full">Mensagem <InputTextArea @bind-Value="Input.Message" rows="5" required maxlength="3000" /></label>
+        <label class="full check"><InputCheckbox @bind-Value="Input.Consent" /> <span>Li e aceito a <a href="@PrivacyUrl" target="_blank">política de privacidade</a>.</span></label>
+        <button class="btn" type="submit" disabled="@(!Forms.Enabled)">Enviar</button>
+    </EditForm>
+}
+
+@code {
+    [Parameter] public IReadOnlyList<string> Options { get; set; } = [];
+    [Parameter] public string OptionsLabel { get; set; } = "Nível de ensino";
+    [Parameter] public string PrivacyUrl { get; set; } = "/colegio/politica-privacidade";
+
+    [SupplyParameterFromForm(FormName = "contacto")] private Model? Input { get; set; }
+    private bool? result;
+
+    protected override void OnInitialized() => Input ??= new();
+
+    private async Task Submit()
+    {
+        // Sem lista de opções é um pedido geral (tipo 5); com lista, o índice do nível/curso.
+        var type = Options.Count == 0 ? "5" : int.TryParse(Input!.Type, out var i) && i >= 0 && i < Options.Count ? i.ToString() : "0";
+        result = await Forms.Contact(type, Input!.Name, Input.Phone, Input.Email, Input.Message);
+    }
+
+    public sealed class Model
+    {
+        [Required(ErrorMessage = "Indique o nome."), StringLength(120)] public string Name { get; set; } = "";
+        [Required(ErrorMessage = "Indique o email."), EmailAddress(ErrorMessage = "Email inválido."), StringLength(160)] public string Email { get; set; } = "";
+        [Required(ErrorMessage = "Indique o telefone."), StringLength(30)] public string Phone { get; set; } = "";
+        [Required(ErrorMessage = "Escreva a mensagem."), StringLength(3000)] public string Message { get; set; } = "";
+        public string Type { get; set; } = "0";
+        [Range(typeof(bool), "true", "true", ErrorMessage = "É necessário aceitar a política de privacidade.")] public bool Consent { get; set; }
+    }
+}

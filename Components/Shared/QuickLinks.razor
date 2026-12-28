@@ -1,0 +1,9 @@
+<nav class="quick wrap" aria-label="Acesso rápido">
+    @foreach (var (label, note, href) in Items)
+    {
+        <a href="@href"><strong>@label</strong><span>@note</span></a>
+    }
+</nav>
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<(string Label, string Note, string Href)> Items { get; set; } = [];
+}

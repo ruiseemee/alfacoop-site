@@ -1,0 +1,28 @@
+@if (images.Count > 0)
+{
+    <div class="gallery @(Logos ? "logos" : "")">
+        @foreach (var c in images)
+        {
+            var name = Html.Text(c.Title);
+            var target = Media.Target(c);
+            var href = target.Length > 0 ? target : Logos ? "" : Media.Image(c.Image);
+            <figure>
+                @if (href.Length > 0)
+                {
+                    <a href="@href" target="_blank" rel="noopener"><img src="@Media.Image(c.Image)" alt="@(name.Length > 0 ? name : "Fotografia")" loading="lazy" /></a>
+                }
+                else
+                {
+                    <img src="@Media.Image(c.Image)" alt="@name" loading="lazy" />
+                }
+                @if (name.Length > 0) { <figcaption>@name</figcaption> }
+            </figure>
+        }
+    </div>
+}
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<Card> Items { get; set; } = [];
+    [Parameter] public bool Logos { get; set; }
+    private List<Card> images = [];
+    protected override void OnParametersSet() => images = Items.Where(c => c.Image.Length > 0).ToList();
+}

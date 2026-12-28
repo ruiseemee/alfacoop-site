@@ -1,0 +1,18 @@
+<div class="split @(Image.Length == 0 ? "solo" : "") @(Reverse ? "reverse" : "")">
+    <div class="prose">@ChildContent</div>
+    @if (Image.Length > 0)
+    {
+        <figure class="@(Contain ? "contain" : "")">
+            <img src="@Media.Image(Image)" alt="@Alt" loading="lazy" />
+            @if (Caption.Length > 0) { <figcaption>@Caption</figcaption> }
+        </figure>
+    }
+</div>
+@code {
+    [Parameter] public string Image { get; set; } = "";
+    [Parameter] public string Alt { get; set; } = "";
+    [Parameter] public string Caption { get; set; } = "";
+    [Parameter] public bool Reverse { get; set; }
+    [Parameter] public bool Contain { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

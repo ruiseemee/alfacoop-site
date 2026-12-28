@@ -1,0 +1,28 @@
+@page "/colegio/vida-escolar/calendario-escolar"
+@page "/profissional/vida-escolar/calendario-escolar"
+@inherits CmsPage
+@{ var p = Page("school_calendar"); var file = p["normative_order.file"].Content; }
+
+<Hero Title="Calendário escolar" Eyebrow="Vida escolar" Image="@p["header.image.content_pt"].Value" />
+<Section Narrow="true"><div class="prose">@Html.Clean(p["school_calendar.body"].Content)</div></Section>
+@foreach (var (key, title) in new[] { ("periodos_letivos", "Períodos letivos"), ("interrupcoes_letivas", "Interrupções letivas") })
+{
+    <Section Title="@title" Alt="@(key == "periodos_letivos")">
+        <div class="columns">
+            @for (var i = 1; i <= 3; i++)
+            {
+                <div class="box prose">@Html.Clean(p[key][$"body_{i}"].Content)</div>
+            }
+        </div>
+    </Section>
+}
+<Section Title="Início e fim das atividades" Alt="true">
+    <div class="columns two">
+        <div class="box prose"><h3>Início</h3>@Html.Clean(p["actividades_letivas_start.body"].Content)</div>
+        <div class="box prose"><h3>Fim</h3>@Html.Clean(p["actividades_letivas_end.body"].Content)</div>
+    </div>
+    @if (file.Length > 0)
+    {
+        <p class="more"><a class="btn ghost" href="@Media.File(file)" target="_blank" rel="noopener">@Html.Text(p["normative_order.title"].Content)</a></p>
+    }
+</Section>

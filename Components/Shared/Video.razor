@@ -1,0 +1,11 @@
+@{ var id = Media.YouTubeId(Url); }
+@if (id.Length > 0)
+{
+    <div class="video">
+        <iframe src="https://www.youtube-nocookie.com/embed/@id" title="@Title" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    </div>
+}
+@code {
+    [Parameter] public string Url { get; set; } = "";
+    [Parameter] public string Title { get; set; } = "Vídeo";
+}

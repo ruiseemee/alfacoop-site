@@ -1,0 +1,31 @@
+@page "/colegio/educacao"
+@page "/profissional/educacao"
+@inherits CmsPage
+@{ var p = Page("education"); }
+
+<Hero Title="Educação" Eyebrow="@School.Name" Image="@p["header.image.content_pt"].Value" />
+
+<Section>
+    <Split Image="@p["alfacoop.image"].Content" Contain="true" Alt="@School.Name">@Html.Clean(p["alfacoop.body"].Content)</Split>
+</Section>
+
+<Section Title="@(School.IsPro ? "Cursos profissionais" : "Níveis de ensino")" Alt="true">
+    <div class="tiles @(School.IsPro ? "" : "five")">
+        @foreach (var t in School.IsPro ? Site.Courses : Site.Levels)
+        {
+            <a href="@School.Url($"educacao/{t.Slug}")"><strong>@t.Title</strong><span>@(t.Note)</span></a>
+        }
+    </div>
+</Section>
+
+@if (!School.IsPro)
+{
+    <Section Title="Apoio e projetos">
+        <div class="tiles">
+            @foreach (var t in Site.Support)
+            {
+                <a href="/colegio/educacao/@t.Slug"><strong>@t.Title</strong><span>Saber mais →</span></a>
+            }
+        </div>
+    </Section>
+}

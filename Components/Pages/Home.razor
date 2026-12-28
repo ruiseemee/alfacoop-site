@@ -1,0 +1,40 @@
+@page "/"
+@inherits CmsPage
+
+<PageTitle>Alfacoop · Cooperativa de Ensino em Braga</PageTitle>
+<HeadContent><meta name="description" content="Alfacoop: mais de 50 anos de ensino em Ruílhe, Braga. Colégio do pré-escolar ao secundário e ensino profissional gratuito." /></HeadContent>
+
+<section class="landing">
+    <img src="/fotos/campus.jpg" alt="" fetchpriority="high" />
+    <div class="wrap">
+        <p class="eyebrow">Cooperativa de Ensino · Ruílhe, Braga</p>
+        <h1>Promovemos conhecimento, reforçamos valores.</h1>
+        <p class="lead">Mais de 50 anos a ensinar, do pré-escolar ao secundário e profissional. Escolha o seu percurso.</p>
+        <div class="paths">
+            <a class="path colegio" href="/colegio">
+                <span>Ensino privado</span><strong>Colégio Alfacoop</strong><p>Pré-escolar, 1º, 2º e 3º ciclos e secundário, com Academia de Música.</p><em>Entrar →</em>
+            </a>
+            <a class="path pro" href="/profissional">
+                <span>Ensino profissional · gratuito</span><strong>Externato Infante D. Henrique</strong><p>Desporto, Multimédia e Qualidade Alimentar.</p><em>Entrar →</em>
+            </a>
+        </div>
+    </div>
+</section>
+
+<Section Title="Últimas notícias" Eyebrow="Notícias e eventos">
+    <NewsGrid Items="news.Take(3)" />
+    <p class="more"><a class="btn ghost" href="/colegio/noticias-e-eventos">Ver todas</a></p>
+</Section>
+
+<Section Title="Mais da Alfacoop" Alt="true">
+    <div class="tiles">
+        <a href="/alfacooptv"><strong>AlfacoopTV</strong><span>Vídeos da nossa comunidade</span></a>
+        <ExtLink Href="https://www.zendensino.pt/"><strong>Zendensino</strong><span>Cooperativa de interesse público</span></ExtLink>
+        <a href="/contactos"><strong>Visite-nos</strong><span>Contactos e localização</span></a>
+    </div>
+</Section>
+
+@code {
+    private IReadOnlyList<NewsItem> news = [];
+    protected override async Task OnInitializedAsync() => news = await Cms.News();
+}

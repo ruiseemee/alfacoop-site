@@ -1,0 +1,120 @@
+@page "/colegio/educacao/{Slug}"
+@inherits CmsPage
+
+@if (level is not null)
+{
+    var p = Root[level.Key];
+    var intro = p[level.Body];
+
+    <Hero Title="@level.Title" Eyebrow="@(level.Note.Length > 0 ? level.Note : "Educação")" Image="@p["header.image.content_pt"].Value" />
+
+    <Section Narrow="true"><div class="prose big">@Html.Clean(intro["body"].Content)</div></Section>
+
+    <Section Title="Mensagem da coordenação" Alt="true">
+        <Split Image="@p["message_coordinator.image"].Content" Caption="@Html.Text(p["message_coordinator.image_sub"].Content, " · ")" Alt="Coordenação">
+            @Html.Clean(p["message_coordinator.body"].Content)
+        </Split>
+    </Section>
+
+    var offer = p["educative_offer"].Cards();
+    if (offer.Count > 0)
+    {
+        <Section Title="Oferta educativa">
+            <Chips Items="@(offer.Select(c => Html.Text(c.Title)))" />
+            @{ var extra = p["complementary_offer"].Cards(); }
+            @if (extra.Count > 0)
+            {
+                <h3>Oferta complementar</h3>
+                <Chips Items="@(extra.Select(c => Html.Text(c.Title)))" />
+            }
+        </Section>
+    }
+
+    if (p["curriculum_project.body"].Content.Length > 0)
+    {
+        <Section Title="Projeto curricular" Alt="true">
+            <div class="prose">@Html.Clean(p["curriculum_project.body"].Content)</div>
+            <Gallery Items="@(p["curriculum_project"].Cards("images"))" />
+        </Section>
+    }
+
+    var times = Schedule.Select(s => (s.Label, Value: p["schedule"][s.Key].Content)).Where(s => s.Value.Length > 0).ToList();
+    if (times.Count > 0)
+    {
+        <Section Title="Horários" Narrow="true">
+            <table class="table">
+                <tbody>
+                    @foreach (var (label, value) in times)
+                    {
+                        <tr><th scope="row">@label</th><td>@Html.Text(value)</td></tr>
+                    }
+                </tbody>
+            </table>
+        </Section>
+    }
+}
+else if (support is not null)
+{
+    var p = Root[support.Key];
+    var body = p[support.Body];
+    // Alguns textos ainda são o "lorem ipsum" de preenchimento; nesse caso mostra-se o resumo da página Educação.
+    var text = body["body"].Content;
+    if (text.Contains("Duis pretium", StringComparison.OrdinalIgnoreCase))
+    {
+        text = Root[$"education.{support.Body}.body"].Content;
+    }
+
+    <Hero Title="@support.Title" Eyebrow="Educação" Image="@p["header.image.content_pt"].Value" />
+
+    <Section>
+        <Split Image="@body["image"].Content" Contain="true" Alt="@support.Title">
+            @Html.Clean(text)
+            @if (support.Slug is "erasmus" or "cambridge-english")
+            {
+                var url = body["link"].Content;
+                if (!url.Contains("google.com")) { <p><ExtLink Href="@url">Site oficial</ExtLink></p> }
+            }
+        </Split>
+    </Section>
+
+    @if (support.Slug == "erasmus")
+    {
+        <Section Title="Projetos" Alt="true"><Gallery Items="@(p["projects"].Cards("images"))" /></Section>
+    }
+    @if (support.Slug == "artistico-musica")
+    {
+        @if (!p["activities.body"].Content.Contains("Maecenas", StringComparison.OrdinalIgnoreCase))
+        {
+            <Section Title="Atividades" Alt="true" Narrow="true"><div class="prose">@Html.Clean(p["activities.body"].Content)</div></Section>
+        }
+        <Section Title="Instrumentos"><Chips Items="@(p["instruments"].Cards().Select(c => Html.Text(c.Title)))" /></Section>
+        <Section Title="Corpo docente" Alt="true">
+            <div class="tiles">
+                @foreach (var c in p["faculty"].Cards())
+                {
+                    var lines = Html.Lines(c.Title + "<br>" + c.Body);
+                    if (lines.Count == 0) continue;
+                    <div><strong>@(lines.Count > 1 ? lines[1] : lines[0])</strong><span>@(lines.Count > 1 ? lines[0] : "")</span></div>
+                }
+            </div>
+        </Section>
+    }
+}
+
+<p class="wrap more"><a href="/colegio/educacao">← Toda a oferta educativa</a></p>
+
+@code {
+    [Parameter] public string Slug { get; set; } = "";
+    private Topic? level, support;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await base.OnParametersSetAsync();
+        level = Site.Levels.FirstOrDefault(t => t.Slug == Slug);
+        support = Site.Support.FirstOrDefault(t => t.Slug == Slug);
+        if (level is null && support is null) Nav.NotFound();
+    }
+
+    private static readonly (string Key, string Label)[] Schedule =
+        [("reception", "Acolhimento"), ("teaching", "Período letivo"), ("lunch", "Almoço"), ("extra_time", "Prolongamento")];
+}

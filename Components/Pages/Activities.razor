@@ -1,0 +1,17 @@
+@page "/colegio/vida-escolar/atividades-complemento-curricular"
+@inherits CmsPage
+@{ var p = Root["curriculum_complement_activities"]; var a = p["curriculum_complement_activities"]; }
+
+<Hero Title="Atividades extracurriculares" Eyebrow="Vida escolar" Image="@p["header.image.content_pt"].Value" />
+<Section Narrow="true"><div class="prose">@Html.Clean(a["body.content_pt"].Value)@Html.Clean(a["body_info.content_pt"].Value)</div></Section>
+<Section Title="Modalidades" Alt="true">
+    <div class="columns">
+        @foreach (var c in a.Cards())
+        {
+            <article class="box">
+                @if (c.Image.Length > 0) { <img class="cover" src="@Media.Image(c.Image)" alt="" loading="lazy" /> }
+                <div class="prose">@Html.Clean(c.Body)</div>
+            </article>
+        }
+    </div>
+</Section>

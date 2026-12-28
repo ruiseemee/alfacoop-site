@@ -1,0 +1,20 @@
+<PageTitle>@Title · Alfacoop</PageTitle>
+<section class="hero @(Image.Length > 0 ? "with-image" : "")">
+    @if (Image.Length > 0)
+    {
+        <img src="@Media.Image(Image)" alt="" fetchpriority="high" />
+    }
+    <div class="wrap">
+        @if (Eyebrow.Length > 0) { <p class="eyebrow">@Eyebrow</p> }
+        <h1>@Title</h1>
+        @if (Lead.Length > 0) { <p class="lead">@Lead</p> }
+        @ChildContent
+    </div>
+</section>
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter] public string Eyebrow { get; set; } = "";
+    [Parameter] public string Lead { get; set; } = "";
+    [Parameter] public string Image { get; set; } = "";
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

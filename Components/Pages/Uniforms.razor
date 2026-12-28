@@ -1,0 +1,15 @@
+@page "/colegio/vida-escolar/uniformes"
+@inherits CmsPage
+@{ var p = Root["uniforms"]; }
+
+<Hero Title="Uniformes" Eyebrow="Vida escolar" Image="@p["header.image.content_pt"].Value" />
+<Section Narrow="true"><div class="prose">@Html.Clean(p["uniforms.body"].Content)@Html.Clean(p["uniforms.body_info"].Content)</div></Section>
+@foreach (var (key, title) in new[] { ("uniforms_pre", "Pré-Escolar"), ("uniforms_1cycle", "1º Ciclo"), ("uniforms_23cycle", "2º e 3º Ciclos") })
+{
+    <Section Title="@title" Alt="@(key != "uniforms_1cycle")">
+        <div class="columns two">
+            <div class="box prose"><h3>Menina</h3>@Html.Clean(p[key]["body_girl"].Content)</div>
+            <div class="box prose"><h3>Menino</h3>@Html.Clean(p[key]["body_boy"].Content)</div>
+        </div>
+    </Section>
+}

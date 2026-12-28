@@ -1,0 +1,13 @@
+@page "/colegio/vida-escolar"
+@page "/profissional/vida-escolar"
+@inherits CmsPage
+
+<Hero Title="Vida escolar" Eyebrow="@School.Name" Lead="Tudo o que precisa no dia a dia." />
+<Section>
+    <div class="tiles">
+        @foreach (var l in School.Menu.First(g => g.Label == "Vida Escolar").Links!)
+        {
+            <a href="@l.Href"><strong>@l.Label</strong><span>Consultar →</span></a>
+        }
+    </div>
+</Section>

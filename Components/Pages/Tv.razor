@@ -1,0 +1,15 @@
+@page "/alfacooptv"
+@inherits CmsPage
+
+<Hero Title="AlfacoopTV" Eyebrow="Em destaque" />
+<Section Narrow="true">
+    <h2>@tv["title_pt"].Value</h2>
+    <Video Url="@tv["video"].Value" Title="AlfacoopTV" />
+    <p class="more"><ExtLink Href="@Channel"><span class="btn">Ver o canal no YouTube</span></ExtLink></p>
+</Section>
+
+@code {
+    private const string Channel = "https://www.youtube.com/@ColegioAlfacoopTV";
+    private Node tv;
+    protected override async Task OnInitializedAsync() => tv = await Cms.Tv();
+}

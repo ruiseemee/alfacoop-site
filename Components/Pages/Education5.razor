@@ -1,0 +1,25 @@
+@page "/colegio/educacao5"
+@inherits CmsPage
+@{ var p = Root["education5"]; }
+
+<Hero Title="Educação 5.0" Eyebrow="Pioneiros em Portugal" Image="@p["header.image.content_pt"].Value" />
+<Section Narrow="true">
+    <div class="prose big">@Html.Clean(p["education5.body"].Content)</div>
+    @if (p["education5.brochura"].Content.Length > 0)
+    {
+        <p><a class="btn" href="@Media.File(p["education5.brochura"].Content)" target="_blank" rel="noopener">Ver a brochura</a></p>
+    }
+    <Video Url="@p["education5.video"].Content" Title="Educação 5.0" />
+</Section>
+<Section Title="5 conceitos-chave" Alt="true">
+    <div class="columns">
+        @foreach (var c in p["conceitos"].Cards())
+        {
+            <article class="box">
+                @if (c.Image.Length > 0) { <img class="icon" src="@Media.Image(c.Image)" alt="" loading="lazy" /> }
+                <h3>@Html.Text(c.Title)</h3>
+                <div class="prose">@Html.Clean(c.Body)</div>
+            </article>
+        }
+    </div>
+</Section>

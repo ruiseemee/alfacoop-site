@@ -1,0 +1,6 @@
+@page "/colegio/vida-escolar/plano-anual-actividades"
+@inherits CmsPage
+@{ var p = Root["annual_activity_plan"]; }
+
+<Hero Title="Plano anual de atividades" Eyebrow="Vida escolar" Image="@p["header.image.content_pt"].Value" />
+<Section Narrow="true"><div class="prose">@Html.Clean(p["annual_activity_plan.body"].Content)</div></Section>

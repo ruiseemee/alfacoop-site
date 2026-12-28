@@ -1,0 +1,43 @@
+@page "/colegio/vida-escolar/transporte"
+@page "/profissional/vida-escolar/transporte"
+@inherits CmsPage
+@{ var p = Page("transport"); var circuits = p["circuits.circuit_cards"].Items.ToList(); }
+
+<Hero Title="Transporte escolar" Eyebrow="Vida escolar" Image="@p["header.image.content_pt"].Value" />
+<Section Narrow="true"><div class="prose">@Html.Clean(p["transport.body"].Content)</div></Section>
+
+<Section Title="Circuitos e paragens" Alt="true">
+    <label class="filter">Procurar a sua paragem
+        <input type="search" data-filter="#circuitos" placeholder="Ex.: Famalicão, igreja, rotunda…" />
+    </label>
+    <div id="circuitos" class="circuits">
+        @foreach (var c in circuits)
+        {
+            var stops = c["circuit"].Items.ToList();
+            <details class="fold" data-item="@(($"{c["title"].Value} " + string.Join(" ", stops.Select(s => s["local"].Value + " " + s["stop"].Value))).ToLowerInvariant())">
+                <summary>@c["title"].Value <small>@stops.Count paragens</small></summary>
+                @if (c["driver"].Value.Length > 0) { <p>Motorista: @c["driver"].Value</p> }
+                <ol class="stops">
+                    @foreach (var s in stops)
+                    {
+                        <li><strong>@s["local"].Value</strong> @s["stop"].Value</li>
+                    }
+                </ol>
+            </details>
+        }
+    </div>
+    <p class="empty" hidden>Nenhum circuito com essa paragem. Contacte-nos.</p>
+</Section>
+
+@if (p["zones"].Exists)
+{
+    <Section Title="Preços por zona">
+        <div class="columns">
+            @foreach (var (key, title) in new[] { ("zone1", "Zona 1"), ("zone2", "Zona 2"), ("zone3", "Zona 3") })
+            {
+                <div class="box"><h3>@title</h3><div class="prose">@Html.Clean(p["zones"][key].Content)</div></div>
+            }
+        </div>
+        <div class="prose">@Html.Clean(p["zones.button"].Content)</div>
+    </Section>
+}

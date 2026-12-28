@@ -1,0 +1,19 @@
+<div class="news">
+    @foreach (var n in Items)
+    {
+        <article>
+            <a href="@School.Url($"noticias-e-eventos/{n.Id}")">
+                @if (n.Image.Length > 0) { <img src="@Media.Image(n.Image)" alt="" loading="lazy" /> }
+                <div>
+                    <p class="meta">@(n.IsEvent ? "Evento" : n.Category) · <time datetime="@n.Published.ToString("yyyy-MM-dd")">@n.Published.ToString("d MMMM yyyy")</time></p>
+                    <h3>@n.Title.Trim()</h3>
+                    <p>@Html.Excerpt(n.Body, 110)</p>
+                </div>
+            </a>
+        </article>
+    }
+</div>
+@code {
+    [Parameter, EditorRequired] public IEnumerable<NewsItem> Items { get; set; } = [];
+    [Parameter] public School School { get; set; } = Site.Colegio;
+}

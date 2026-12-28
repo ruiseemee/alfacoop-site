@@ -1,0 +1,119 @@
+@inherits LayoutComponentBase
+@{
+    var path = Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0];
+    var school = Site.For(path.Split('/')[0]);
+    var footer = root["footer"];
+    var links = footer["links"];
+}
+
+<div class="app @(school.IsPro ? "theme-pro" : "")">
+    <a class="skip" href="#conteudo">Saltar para o conteúdo</a>
+
+    <div class="topbar">
+        <div class="wrap">
+            <a href="tel:+351253959000">@Site.Phone <small>(rede fixa nacional)</small></a>
+            <a class="hide-s" href="mailto:@Site.Email">@Site.Email</a>
+            <span class="spacer"></span>
+            <details class="menu">
+                <summary>Área reservada</summary>
+                <div>
+                    <ExtLink Href="@links["e_schooling_student"].Content">e-Schooling · Alunos e Pais</ExtLink>
+                    <ExtLink Href="@links["e_schooling_teachers"].Content">e-Schooling · Professores</ExtLink>
+                    <ExtLink Href="@links["mail_student"].Content">Correio</ExtLink>
+                    <ExtLink Href="@links["docs"].Content">Centro Documental</ExtLink>
+                </div>
+            </details>
+        </div>
+    </div>
+
+    <header class="header">
+        <div class="wrap">
+            <a class="brand" href="@school.Url()"><img src="@school.Logo" alt="@school.Name" /></a>
+            <button class="burger" type="button" aria-controls="nav" aria-expanded="false" aria-label="Menu"><span></span><span></span><span></span></button>
+            <nav id="nav" class="nav" aria-label="Principal">
+                <ul>
+                    @foreach (var group in school.Menu)
+                    {
+                        var active = ("/" + path).StartsWith(group.Href);
+                        <li class="@(group.Links is null ? null : "has-sub")">
+                            <a href="@group.Href" class="@(active ? "active" : null)">@group.Label</a>
+                            @if (group.Links is not null)
+                            {
+                                <button type="button" class="sub-toggle" aria-expanded="false" aria-label="Submenu @group.Label"></button>
+                                <ul class="sub @(group.Links.Count > 8 ? "wide" : null)">
+                                    @foreach (var l in group.Links)
+                                    {
+                                        <li><a href="@l.Href">@l.Label @if (l.Note.Length > 0) { <small>@l.Note</small> }</a></li>
+                                    }
+                                </ul>
+                            }
+                        </li>
+                    }
+                </ul>
+                <div class="nav-actions">
+                    <a class="switch" href="@(school.IsPro ? "/colegio" : "/profissional")">@(school.IsPro ? "Colégio" : "Ensino Profissional")</a>
+                    <a class="btn" href="@school.Url("inscricoes")">Pré-inscrições</a>
+                    <form class="search" action="/pesquisa" method="get" role="search">
+                        <input type="search" name="q" placeholder="Pesquisar…" aria-label="Pesquisar no site" required minlength="2" />
+                    </form>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main id="conteudo">
+        @Body
+    </main>
+
+    <footer class="footer">
+        <div class="wrap footer-grid">
+            <div>
+                <img src="/logo-branco.png" alt="Alfacoop" width="180" />
+                <p>@Html.Text(footer["footer.body"].Content)</p>
+            </div>
+            <div>
+                <h2>Contactos</h2>
+                <p><a href="tel:+351253959000">@Site.Phone</a><br /><small>chamada para rede fixa nacional</small></p>
+                <p><a href="mailto:@Site.Email">@Site.Email</a></p>
+                <p>@Site.Address<br /><ExtLink Href="@Site.Map">Ver mapa</ExtLink> · <a href="/contactos">Enviar mensagem</a></p>
+            </div>
+            <div>
+                <h2>Acesso rápido</h2>
+                <ul>
+                    <li><a href="/colegio">Colégio Alfacoop</a></li>
+                    <li><a href="/profissional">Ensino Profissional</a></li>
+                    <li><a href="/alfacooptv">AlfacoopTV</a></li>
+                    <li><ExtLink Href="https://www.livroreclamacoes.pt/">Livro de Reclamações</ExtLink></li>
+                </ul>
+                <h2>Siga-nos</h2>
+                <p class="social">
+                    <ExtLink Href="@links[school.IsPro ? "pro_facebook" : "facebook"].Content">Facebook</ExtLink>
+                    <ExtLink Href="@links[school.IsPro ? "pro_instagram" : "instagram"].Content">Instagram</ExtLink>
+                    <ExtLink Href="@links["linkedin"].Content">LinkedIn</ExtLink>
+                    <ExtLink Href="@links["youtube"].Content">YouTube</ExtLink>
+                </p>
+            </div>
+            <div>
+                <h2>Newsletter</h2>
+                <p>Mantenha-se a par das novidades.</p>
+                <form action="/newsletter" method="get" class="inline-form">
+                    <input type="email" name="email" placeholder="O seu email" aria-label="Email para a newsletter" required />
+                    <button class="btn" type="submit">Continuar</button>
+                </form>
+            </div>
+        </div>
+        <div class="wrap legal">
+            <span>© @DateTime.Now.Year Alfacoop — Cooperativa de Ensino</span>
+            <a href="@school.Url("politica-privacidade")">Privacidade</a>
+            <a href="@school.Url("politica-cookies")">Cookies</a>
+            <a href="@school.Url("termos-utilizacao-website")">Termos de utilização</a>
+        </div>
+    </footer>
+</div>
+
+<div id="blazor-error-ui" hidden></div>
+
+@code {
+    private Node root;
+    protected override async Task OnParametersSetAsync() => root = await Cms.Content();
+}

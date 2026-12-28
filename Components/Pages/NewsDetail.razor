@@ -1,0 +1,38 @@
+@page "/colegio/noticias-e-eventos/{Id:int}"
+@page "/profissional/noticias-e-eventos/{Id:int}"
+@inherits CmsPage
+
+@if (item is not null)
+{
+    <PageTitle>@item.Title.Trim() · Alfacoop</PageTitle>
+    <HeadContent><meta name="description" content="@Html.Excerpt(item.Body, 155)" /></HeadContent>
+    <article class="section">
+        <div class="wrap narrow">
+            <p class="eyebrow">@(item.IsEvent ? "Evento" : item.Category) · @item.Published.ToString("d MMMM yyyy")</p>
+            <h1>@item.Title.Trim()</h1>
+            @if (item.IsEvent && item.EventDate is { } when)
+            {
+                <p class="notice">@when.ToString("d MMMM yyyy, HH:mm") @(item.Location.Length > 0 ? "· " + item.Location : "")</p>
+            }
+            @if (item.Image.Length > 0) { <img class="article-cover" src="@Media.Image(item.Image)" alt="" /> }
+            <div class="prose">@Html.Clean(item.Body)</div>
+            <Gallery Items="Photos" />
+            <p class="more"><a href="@School.Url("noticias-e-eventos")">← Todas as notícias</a></p>
+        </div>
+    </article>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+    private NewsItem? item;
+
+    private IReadOnlyList<Card> Photos => item!.Images.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+        .Select(i => new Card("", "", i, "", "", "", 0)).ToList();
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await base.OnParametersSetAsync();
+        item = (await Cms.News()).FirstOrDefault(n => n.Id == Id);
+        if (item is null) Nav.NotFound();
+    }
+}

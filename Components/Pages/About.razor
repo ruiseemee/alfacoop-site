@@ -1,0 +1,111 @@
+@page "/colegio/o-colegio"
+@page "/profissional/colegio"
+@inherits CmsPage
+@{ var p = Page("college"); }
+
+<Hero Title="@(School.IsPro ? "O Externato" : "O Colégio")" Eyebrow="@School.Name" Image="@p["header.image.content_pt"].Value" />
+
+<Section Narrow="true">
+    <div class="prose big">@Html.Clean(p["college.body"].Content)</div>
+</Section>
+
+<Section Title="Mensagem do Presidente" Alt="true">
+    <Split Image="@p["president_message.image"].Content" Caption="@Html.Text(p["president_message.image_sub"].Content, " · ")" Alt="Presidente">
+        @Html.Clean(p["president_message.body"].Content)
+    </Split>
+</Section>
+
+<Section Title="Mensagem da Direção Pedagógica">
+    <Split Image="@p["pedagogical_message.image"].Content" Caption="@Html.Text(p["pedagogical_message.image_sub"].Content, " · ")" Reverse="true" Alt="Direção Pedagógica">
+        @Html.Clean(p["pedagogical_message.body"].Content)
+    </Split>
+</Section>
+
+<Section Title="A nossa missão" Alt="true" Narrow="true">
+    <div class="prose">@Html.Clean(p["mission.body"].Content)</div>
+    <h3>Os nossos valores</h3>
+    <Chips Items="@(Html.Lines(p["values.body"].Content))" />
+</Section>
+
+<Section Title="Documentos" Narrow="true">
+    <Documents Items="@(p["links"].Cards("links"))" />
+    @if (p["eqavet"].Exists)
+    {
+        <h3 id="eqavet">EQAVET</h3>
+        <Documents Items="@(p["eqavet"].Cards("links"))" />
+    }
+</Section>
+
+<Section Title="A nossa equipa" Alt="true" Id="equipa">
+    <div class="teams">
+        @foreach (var (key, title) in Teams)
+        {
+            var members = p[key].Cards();
+            if (members.Count == 0) continue;
+            <div>
+                <h3>@title</h3>
+                <ul>
+                    @foreach (var m in members)
+                    {
+                        var lines = Html.Lines(m.Body);
+                        if (lines.Count == 0) continue;
+                        <li><strong>@lines[0]</strong><span>@string.Join(" ", lines.Skip(1))</span></li>
+                    }
+                </ul>
+            </div>
+        }
+    </div>
+</Section>
+
+@if (!School.IsPro && p["anthem.video"].Content.Length > 0)
+{
+    <Section Title="Hino do Colégio" Narrow="true">
+        <Video Url="@p["anthem.video"].Content" Title="Hino do Colégio Alfacoop" />
+    </Section>
+}
+
+<Section Title="Espaços educativos">
+    <div class="prose">@Html.Clean(p["educational_spaces.body"].Content)</div>
+    <Gallery Items="@(p["educational_spaces"].Cards())" />
+</Section>
+
+@if (!School.IsPro)
+{
+    <Section Title="@Html.Text(p["pets.title"].Content)" Eyebrow="Mascotes" Alt="true">
+        <Split Image="@p["pets.image"].Content" Contain="true" Alt="Mascotes">@Html.Clean(p["pets.body"].Content)</Split>
+    </Section>
+    <Section Title="O que nos distingue"><Gallery Items="@(p["distinctions"].Cards())" Logos="true" /></Section>
+    <Section Title="Parceiros" Alt="true"><Gallery Items="@(p["partners"].Cards())" Logos="true" /></Section>
+}
+else
+{
+    <Section Title="Parceiros" Alt="true">
+        <Gallery Items="@(p["propartners"].Cards())" Logos="true" />
+        @foreach (var (key, title) in Partners)
+        {
+            var items = p[key].Cards();
+            if (items.Count == 0) continue;
+            <details class="fold">
+                <summary>@title <small>@items.Count</small></summary>
+                <Chips Items="@(items.Select(c => Html.Text(c.Title)))" />
+            </details>
+        }
+    </Section>
+}
+
+@code {
+    private (string, string)[] Teams =>
+    [
+        ("team1", "Conselho de Administração da Cooperativa"),
+        ("team2", "Direção Pedagógica"),
+        (School.IsPro ? "team5" : "team3", "Coordenação pedagógica"),
+        ("team4", "Serviços Administrativos"),
+    ];
+
+    private static readonly (string, string)[] Partners =
+    [
+        ("clubes", "Clubes desportivos, ginásios e health clubs"), ("alimentar", "Empresas do ramo alimentar"),
+        ("consultadoria", "Empresas de consultadoria"), ("ensino", "Instituições de ensino"),
+        ("laboratorio", "Laboratórios"), ("restauracao", "Restauração coletiva"),
+    ];
+}

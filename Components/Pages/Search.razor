@@ -1,0 +1,56 @@
+@page "/pesquisa"
+@inherits CmsPage
+
+<Hero Title="Pesquisa" />
+<Section Narrow="true">
+    <form method="get" class="inline-form filter-form" role="search">
+        <input type="search" name="q" value="@Q" aria-label="Pesquisar" required minlength="2" />
+        <button class="btn" type="submit">Pesquisar</button>
+    </form>
+    @if (!string.IsNullOrWhiteSpace(Q))
+    {
+        <p role="status">@results.Count resultado(s) para “@Q”.</p>
+        <ul class="results">
+            @foreach (var (title, url, text) in results)
+            {
+                <li><a href="@url">@title</a><p>@text</p></li>
+            }
+        </ul>
+    }
+</Section>
+
+@code {
+    [SupplyParameterFromQuery] private string? Q { get; set; }
+    private List<(string Title, string Url, string Text)> results = [];
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await base.OnParametersSetAsync();
+        results = [];
+        if (string.IsNullOrWhiteSpace(Q) || Q.Length < 2) return;
+
+        var pages = new List<(string Title, string Url, string Key)>
+        {
+            ("O Colégio", "/colegio/o-colegio", "college"), ("Academia de Música", "/colegio/musica", "music"),
+            ("Educação 5.0", "/colegio/educacao5", "education5"), ("Inscrições", "/colegio/inscricoes", "registrations"),
+            ("Alimentação", "/colegio/vida-escolar/alimentacao", "food"), ("Transportes", "/colegio/vida-escolar/transporte", "transport"),
+            ("Calendário escolar", "/colegio/vida-escolar/calendario-escolar", "school_calendar"),
+            ("Uniformes", "/colegio/vida-escolar/uniformes", "uniforms"), ("Provas e exames", "/colegio/vida-escolar/provas-exames", "tests_exams"),
+            ("Atividades extracurriculares", "/colegio/vida-escolar/atividades-complemento-curricular", "curriculum_complement_activities"),
+            ("O Externato", "/profissional/colegio", "college_pro"), ("Inscrições (Profissional)", "/profissional/inscricoes", "registrations_pro"),
+            ("Transportes (Profissional)", "/profissional/vida-escolar/transporte", "transport_pro"),
+        };
+        pages.AddRange(Site.Levels.Concat(Site.Support).Select(t => (t.Title, $"/colegio/educacao/{t.Slug}", t.Key)));
+        pages.AddRange(Site.Courses.Select(t => (t.Title, $"/profissional/educacao/{t.Slug}", t.Key)));
+
+        foreach (var page in pages)
+        {
+            var text = SearchText.Flatten(Root[page.Key]);
+            if (SearchText.Matches($"{page.Title} {text}", Q))
+                results.Add((page.Title, page.Url, SearchText.Snippet(text, Q)));
+        }
+        results.AddRange((await Cms.News())
+            .Where(n => SearchText.Matches($"{n.Title} {Html.Text(n.Body)}", Q))
+            .Select(n => (n.Title.Trim(), $"/colegio/noticias-e-eventos/{n.Id}", Html.Excerpt(n.Body, 160))));
+    }
+}

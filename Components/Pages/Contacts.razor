@@ -1,0 +1,16 @@
+@page "/contactos"
+@inherits CmsPage
+
+<Hero Title="Contactos" Eyebrow="Fale connosco" />
+<Section>
+    <div class="columns two">
+        <ContactForm />
+        <div class="box">
+            <h3>Alfacoop</h3>
+            <p>@Site.Address</p>
+            <p><a href="tel:+351253959000">@Site.Phone</a><br /><small>chamada para rede fixa nacional</small></p>
+            <p><a href="mailto:@Site.Email">@Site.Email</a></p>
+            <p><ExtLink Href="@Site.Map"><span class="btn ghost">Abrir no mapa</span></ExtLink></p>
+        </div>
+    </div>
+</Section>

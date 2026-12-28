@@ -1,0 +1,12 @@
+@page "/colegio/vida-escolar/provas-exames"
+@page "/profissional/vida-escolar/provas-exames"
+@inherits CmsPage
+@{ var p = Page("tests_exams"); var useful = Root["tests_exams.useful_links"].Cards("useful_links"); }
+
+<Hero Title="Provas e exames" Eyebrow="Vida escolar" Image="@p["header.image.content_pt"].Value" />
+<Section Title="Informações importantes" Narrow="true">
+    <label class="filter">Filtrar documentos <input type="search" data-filter="#documentos" placeholder="Ex.: calendário, norma, 2026…" /></label>
+    <div id="documentos"><Documents Items="@(p["important_info"].Cards("links"))" /></div>
+    <p class="empty" hidden>Nenhum documento encontrado.</p>
+</Section>
+<Section Title="Ligações úteis" Alt="true" Narrow="true"><Documents Items="useful" /></Section>

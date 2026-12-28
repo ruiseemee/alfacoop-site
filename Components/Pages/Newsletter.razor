@@ -1,0 +1,37 @@
+@page "/newsletter"
+@inherits CmsPage
+@inject FormsService Forms
+@using System.ComponentModel.DataAnnotations
+
+<Hero Title="Newsletter" Eyebrow="Novidades por email" />
+<Section Narrow="true">
+    @if (done == true)
+    {
+        <p class="notice ok" role="status">Subscrição registada. Obrigado.</p>
+    }
+    else
+    {
+        if (!Forms.Enabled) { <p class="notice">A subscrição está desativada neste ambiente.</p> }
+        else if (done == false) { <p class="notice error" role="alert">Não foi possível subscrever. Tente mais tarde.</p> }
+        <EditForm Model="Input" method="post" OnValidSubmit="Submit" FormName="newsletter" class="form" Enhance="false">
+            <DataAnnotationsValidator />
+            <ValidationSummary />
+            <label class="full">Email <InputText @bind-Value="Input!.Address" type="email" required /></label>
+            <button class="btn" type="submit" disabled="@(!Forms.Enabled)">Subscrever</button>
+        </EditForm>
+    }
+</Section>
+
+@code {
+    [SupplyParameterFromForm(FormName = "newsletter")] private Model? Input { get; set; }
+    [SupplyParameterFromQuery] private string? Email { get; set; }
+    private bool? done;
+
+    protected override void OnInitialized() => Input ??= new() { Address = Email ?? "" };
+    private async Task Submit() => done = await Forms.Subscribe(Input!.Address);
+
+    public sealed class Model
+    {
+        [Required(ErrorMessage = "Indique o email."), EmailAddress(ErrorMessage = "Email inválido.")] public string Address { get; set; } = "";
+    }
+}

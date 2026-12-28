@@ -1,0 +1,49 @@
+@page "/colegio/noticias-e-eventos"
+@page "/profissional/noticias-e-eventos"
+@inherits CmsPage
+
+<Hero Title="Notícias e eventos" Eyebrow="@School.Name" />
+<Section>
+    <form method="get" class="inline-form filter-form" role="search">
+        <input type="search" name="q" value="@Q" placeholder="Pesquisar notícias…" aria-label="Pesquisar notícias" />
+        <select name="tipo" aria-label="Tipo">
+            <option value="">Tudo</option>
+            <option value="eventos" selected="@(Tipo == "eventos")">Só eventos</option>
+        </select>
+        <button class="btn" type="submit">Filtrar</button>
+    </form>
+    @if (items.Count == 0)
+    {
+        <p>Sem resultados.</p>
+    }
+    <NewsGrid Items="@(items.Skip((page - 1) * Size).Take(Size))" School="School" />
+    @if (pages > 1)
+    {
+        <nav class="pager" aria-label="Páginas">
+            @for (var i = 1; i <= pages; i++)
+            {
+                <a href="@Nav.GetUriWithQueryParameter("pagina", i)" aria-current="@(i == page ? "page" : null)">@i</a>
+            }
+        </nav>
+    }
+</Section>
+
+@code {
+    private const int Size = 9;
+    [SupplyParameterFromQuery] private string? Q { get; set; }
+    [SupplyParameterFromQuery] private string? Tipo { get; set; }
+    [SupplyParameterFromQuery(Name = "pagina")] private int? Pagina { get; set; }
+    private List<NewsItem> items = [];
+    private int page = 1, pages = 1;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await base.OnParametersSetAsync();
+        items = (await Cms.News())
+            .Where(n => Tipo != "eventos" || n.IsEvent)
+            .Where(n => string.IsNullOrWhiteSpace(Q) || SearchText.Matches($"{n.Title} {Html.Text(n.Body)}", Q))
+            .ToList();
+        pages = Math.Max(1, (items.Count + Size - 1) / Size);
+        page = Math.Clamp(Pagina ?? 1, 1, pages);
+    }
+}

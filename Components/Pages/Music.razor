@@ -1,0 +1,28 @@
+@page "/colegio/musica"
+@inherits CmsPage
+@{ var p = Root["music"]; }
+
+<Hero Title="Academia de Música" Eyebrow="@School.Name" Image="@p["header.image.content_pt"].Value" />
+<Section><Split Image="@p["music.image"].Content" Alt="Academia de Música">@Html.Clean(p["music.body"].Content)</Split></Section>
+<Section Title="Aulas e instrumentos" Alt="true" Narrow="true">
+    <div class="prose">@Html.Clean(p["classes.body"].Content)</div>
+    <Chips Items="@(p["instruments"].Cards().Select(c => Html.Text(c.Title)))" />
+</Section>
+<Section Title="Cursos">
+    <div class="columns two">
+        @foreach (var c in p["courses"].Cards())
+        {
+            <article class="box">
+                @if (c.Image.Length > 0) { <img class="cover" src="@Media.Image(c.Image)" alt="" loading="lazy" /> }
+                <h3>@Html.Text(c.Title)</h3>
+                <div class="prose">@Html.Clean(c.Body)</div>
+            </article>
+        }
+    </div>
+</Section>
+<Section Title="Coro Alfacoop" Alt="true">
+    <Split Image="@p["choir.image"].Content" Reverse="true" Alt="Coro">
+        @Html.Clean(p["choir.body"].Content)
+        <p>Para mais informações: <a href="mailto:amusica@alfacoop.pt">amusica@alfacoop.pt</a></p>
+    </Split>
+</Section>

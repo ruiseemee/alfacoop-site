@@ -1,0 +1,20 @@
+<section class="section @(Alt ? "alt" : "")" id="@Id">
+    <div class="wrap @(Narrow ? "narrow" : "")">
+        @if (Title.Length > 0)
+        {
+            <header class="section-head">
+                @if (Eyebrow.Length > 0) { <p class="eyebrow">@Eyebrow</p> }
+                <h2>@Title</h2>
+            </header>
+        }
+        @ChildContent
+    </div>
+</section>
+@code {
+    [Parameter] public string Title { get; set; } = "";
+    [Parameter] public string Eyebrow { get; set; } = "";
+    [Parameter] public string? Id { get; set; }
+    [Parameter] public bool Alt { get; set; }
+    [Parameter] public bool Narrow { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

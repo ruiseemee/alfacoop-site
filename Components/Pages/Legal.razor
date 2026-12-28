@@ -1,0 +1,39 @@
+@page "/colegio/politica-privacidade"
+@page "/colegio/politica-cookies"
+@page "/colegio/termos-utilizacao-website"
+@page "/profissional/politica-privacidade"
+@page "/profissional/politica-cookies"
+@page "/profissional/termos-utilizacao-website"
+@inherits CmsPage
+@inject IWebHostEnvironment Env
+
+<Hero Title="@title" />
+<Section Narrow="true">
+    <div class="prose">
+        @foreach (var line in lines)
+        {
+            if (line.Length < 70 && !line.EndsWith('.') && !line.EndsWith(':') && !line.EndsWith(';'))
+            {
+                <h3>@line</h3>
+            }
+            else
+            {
+                <p>@line</p>
+            }
+        }
+    </div>
+</Section>
+
+@code {
+    private string title = "";
+    private IEnumerable<string> lines = [];
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await base.OnParametersSetAsync();
+        var slug = Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0].Split('/')[^1];
+        var all = await File.ReadAllLinesAsync(Path.Combine(Env.ContentRootPath, "Data", slug + ".txt"));
+        title = all[0];
+        lines = all.Skip(1);
+    }
+}

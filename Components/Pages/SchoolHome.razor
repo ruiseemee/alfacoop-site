@@ -1,0 +1,100 @@
+@page "/colegio"
+@page "/profissional"
+@inherits CmsPage
+@{
+    var home = Page("home");
+    var about = home["about"];
+    var popup = home["popup"];
+    var heroCard = home["header"].Cards().FirstOrDefault(c => c.Image.Length > 0);
+    var heroTitle = School.IsPro ? "Like a Pro? Escolhe um curso profissional." : Html.Text(heroCard?.Body);
+}
+
+<Hero Title="@(heroTitle.Length > 0 ? heroTitle : School.Name)" Eyebrow="@School.Tagline" Image="@(School.IsPro ? Root["college_pro.header.image.content_pt"].Value : heroCard?.Image ?? "")">
+    <p class="actions">
+        <a class="btn" href="@School.Url("inscricoes")">@(popup["active.content_pt"].Value == "1" ? "Inscrições abertas" : "Inscrições")</a>
+        <a class="btn light" href="@School.Url("educacao")">@(School.IsPro ? "Conhecer os cursos" : "Oferta educativa")</a>
+    </p>
+</Hero>
+<PageTitle>@School.Name · Alfacoop</PageTitle>
+
+<QuickLinks Items="Quick" />
+
+<Section Title="@Html.Text(about["title"].Content)">
+    <Split Image="@about["image"].Content" Alt="@School.Name">
+        @Html.Clean(about["body"].Content)
+        <p><a href="@(School.IsPro ? "/profissional/colegio" : "/colegio/o-colegio")">Saber mais sobre nós →</a></p>
+    </Split>
+    @if (!School.IsPro)
+    {
+        var p = home["percentag"];
+        <dl class="stats">
+            @foreach (var (key, unit, label) in Stats)
+            {
+                if (p[key].Content.Length == 0) continue;
+                <div><dt>@Html.Text(p[key].Content)@unit</dt><dd>@label</dd></div>
+            }
+        </dl>
+    }
+</Section>
+
+@if (School.IsPro)
+{
+    <Section Title="Cursos profissionais" Eyebrow="Gratuitos" Alt="true">
+        <div class="tiles">
+            @foreach (var c in Site.Courses)
+            {
+                <a href="/profissional/educacao/@c.Slug"><strong>@c.Title</strong><span>@c.Note</span></a>
+            }
+        </div>
+    </Section>
+}
+else
+{
+    <Section Title="Do pré-escolar ao secundário" Eyebrow="Oferta educativa" Alt="true">
+        <div class="tiles five">
+            @foreach (var l in Site.Levels)
+            {
+                <a href="/colegio/educacao/@l.Slug"><strong>@l.Title</strong><span>@l.Note</span></a>
+            }
+        </div>
+    </Section>
+
+    <Section Title="Educação 5.0">
+        <Split Image="@home["education5.image"].Content" Contain="true" Reverse="true" Alt="Educação 5.0">
+            @Html.Clean(home["education5.body"].Content)
+            <p><a class="btn ghost" href="/colegio/educacao5">Conhecer o modelo</a></p>
+        </Split>
+    </Section>
+}
+
+<Section Title="Permanecer conectado" Eyebrow="Notícias e eventos" Alt="@School.IsPro">
+    <NewsGrid Items="news.Take(3)" School="School" />
+    <p class="more"><a class="btn ghost" href="@School.Url("noticias-e-eventos")">Ver todas</a> <a class="btn ghost" href="/alfacooptv">AlfacoopTV</a></p>
+</Section>
+
+<Section Title="Parceiros e distinções">
+    <Gallery Items="@(Root["college.distinctions"].Cards())" Logos="true" />
+</Section>
+
+@code {
+    private IReadOnlyList<NewsItem> news = [];
+    protected override async Task OnInitializedAsync() => news = await Cms.News();
+
+    private static readonly (string, string, string)[] Stats =
+    [
+        ("num1", "", "alunos distinguidos no Quadro de Mérito e Excelência"),
+        ("num2", "", "alunos certificados pela Cambridge English Language Assessment"),
+        ("num3", "", "docentes, num corpo docente estável e qualificado"),
+        ("num4", " %", "dos alunos colocados na 1ª fase de acesso ao Ensino Superior"),
+        ("num5", " %", "dos alunos colocados na sua 1ª opção"),
+    ];
+
+    private (string, string, string)[] Quick =>
+    [
+        ("Inscrições", "Matrículas e visitas", School.Url("inscricoes")),
+        ("Alimentação", "Cantina e ementas", School.Url("vida-escolar/alimentacao")),
+        ("Transportes", "Circuitos e preços", School.Url("vida-escolar/transporte")),
+        ("Calendário", "Períodos e férias", School.Url("vida-escolar/calendario-escolar")),
+        ("Exames", "Normas e datas", School.Url("vida-escolar/provas-exames")),
+    ];
+}

@@ -1,0 +1,58 @@
+@page "/colegio/inscricoes"
+@page "/profissional/inscricoes"
+@inherits CmsPage
+@{
+    var p = Page("registrations");
+    var r = p["registrations"];
+    var link1 = p["header.link1.content_pt"].Value;
+    var link2 = p["header.link2.content_pt"].Value;
+}
+
+<Hero Title="Inscrições" Eyebrow="@Html.Text(p["header.subtitle.content_pt"].Value)" Image="@p["header.image.content_pt"].Value">
+    <p class="actions">
+        <ExtLink Href="@link1"><span class="btn">Pré-inscrições</span></ExtLink>
+        <ExtLink Href="@link2"><span class="btn light">Renovações</span></ExtLink>
+        <a class="btn light" href="@School.Url("inscricoes")#visita">Marcar visita</a>
+    </p>
+</Hero>
+
+<Section Title="Matrícula e renovação">
+    <Split Image="@r["image"].Content" Alt="Inscrições">
+        @Html.Clean(r["body"].Content)
+        @if (r["file"].Content.Length > 0)
+        {
+            <p><a class="btn ghost" href="@Media.File(r["file"].Content)" target="_blank" rel="noopener">Condições gerais (documento)</a></p>
+        }
+    </Split>
+    <div class="columns two">
+        <div class="box prose"><h3>Período de pré-inscrição</h3>@Html.Clean(r["body_date_pre"].Content)</div>
+        <div class="box prose"><h3>Renovação de matrícula</h3>@Html.Clean(r["body_date"].Content)</div>
+    </div>
+</Section>
+
+<Section Title="Marcar uma visita" Alt="true" Id="visita">
+    <div class="columns two">
+        <ContactForm Options="Options" OptionsLabel="@(School.IsPro ? "Curso" : "Nível de ensino")" PrivacyUrl="@School.Url("politica-privacidade")" />
+        <div>
+            <h3>Visita virtual</h3>
+            <p>Veja de uma forma diferente o nosso estabelecimento.</p>
+            <Video Url="@p["virtual.video"].Content" Title="Visita virtual" />
+        </div>
+    </div>
+</Section>
+
+<Section Title="Perguntas frequentes" Narrow="true">
+    @foreach (var q in p["faq"].Cards())
+    {
+        <details class="fold">
+            <summary>@Html.Text(q.Title)</summary>
+            <div class="prose">@Html.Clean(q.Body)</div>
+        </details>
+    }
+</Section>
+
+@code {
+    private IReadOnlyList<string> Options => School.IsPro
+        ? Site.Courses.Select(c => $"CPT {c.Title}").ToList()
+        : Site.Levels.Select(l => l.Title).ToList();
+}

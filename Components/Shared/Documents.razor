@@ -1,0 +1,21 @@
+<ul class="docs">
+    @foreach (var item in Items)
+    {
+        var target = Media.Target(item);
+        var title = Html.Text(item.Title.Length > 0 ? item.Title : item.Body);
+        if (title.Length == 0) continue;
+        <li data-item="@title.ToLowerInvariant()">
+            @if (target.Length > 0)
+            {
+                <a href="@target" target="_blank" rel="noopener"><span>@title</span><small>@(item.Link.Length > 0 ? "Abrir ligação" : "Documento")</small></a>
+            }
+            else
+            {
+                <div><span>@title</span></div>
+            }
+        </li>
+    }
+</ul>
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<Card> Items { get; set; } = [];
+}
