@@ -1,4 +1,5 @@
 @inherits LayoutComponentBase
+@inject IConfiguration Config
 @{
     var path = Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0];
     var school = Site.For(path.Split('/')[0]);
@@ -8,6 +9,11 @@
 
 <div class="app @(school.IsPro ? "theme-pro" : "")">
     <a class="skip" href="#conteudo">Saltar para o conteúdo</a>
+
+    @if (Config.GetValue<bool>("Preview"))
+    {
+        <p class="preview">Versão de demonstração. O site oficial é <a href="https://www.alfacoop.pt/">www.alfacoop.pt</a>.</p>
+    }
 
     <div class="topbar">
         <div class="wrap">

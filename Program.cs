@@ -46,6 +46,13 @@ builder.Services.AddRateLimiter(o =>
 var app = builder.Build();
 
 app.UseForwardedHeaders();
+// Versão de demonstração: não deve aparecer nos motores de busca.
+if (app.Configuration.GetValue<bool>("Preview"))
+    app.Use((context, next) =>
+    {
+        context.Response.Headers["X-Robots-Tag"] = "noindex, nofollow";
+        return next(context);
+    });
 if (!app.Environment.IsDevelopment()) app.UseExceptionHandler("/erro", createScopeForErrors: true);
 app.UseStatusCodePagesWithReExecute("/nao-encontrado", createScopeForStatusCodePages: true);
 app.UseResponseCompression();

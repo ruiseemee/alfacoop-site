@@ -16,6 +16,7 @@ dotnet run
 | `Cms__BaseUrl` | `https://www.alfacoop.pt/` | Origem da API, das imagens (`/assets/images`) e dos documentos (`/files`) |
 | `Cms__CacheMinutes` | `5` | Tempo até voltar a ler a API |
 | `Cms__Live` | `true` | `false` usa só a cópia em `Data/` |
+| `Preview` | `false` | `true` mostra o aviso de demonstração e pede aos motores de busca para não indexar |
 | `Forms__Enabled` | `false` | `true` envia contactos, visitas e newsletter para a API. Ligar só em produção |
 
 Se a API falhar, o site usa a última resposta boa ou a cópia em `Data/`.

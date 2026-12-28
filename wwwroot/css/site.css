@@ -21,6 +21,8 @@ h3 { font-size: 1.25rem; margin-top: 1.4em; }
 .narrow { width: min(820px, 100% - 2.5rem); }
 .skip { position: absolute; left: -999px; } .skip:focus { left: 1rem; top: 1rem; z-index: 99; background: #fff; padding: .5rem 1rem; }
 
+.preview { margin: 0; padding: .35rem 1rem; text-align: center; background: #fff1c2; color: #3b2f00; font-size: .9rem; }
+
 /* Cabeçalho */
 .topbar { background: var(--navy); color: #fff; font-size: .875rem; }
 .topbar .wrap { display: flex; gap: 1.25rem; align-items: center; min-height: 2.25rem; }
