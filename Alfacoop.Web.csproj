@@ -10,4 +10,9 @@
     <PackageReference Include="HtmlSanitizer" Version="11.0.103" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Content Update="Data\**\*.json" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="Data\**\*.txt" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>
